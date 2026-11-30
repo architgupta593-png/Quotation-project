@@ -57,6 +57,8 @@ const HotelStaySchema = new mongoose.Schema(
     matchedFeatures: { type: [String], default: [] },
     hotelActivities: { type: mongoose.Schema.Types.Mixed, default: [] },
     selectedAddOns: { type: mongoose.Schema.Types.Mixed, default: [] },
+    images: { type: [String], default: [] },
+    hotelImages: { type: [String], default: [] },
     notes: { type: String, trim: true, default: "" },
   },
   { _id: false, strict: false }

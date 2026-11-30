@@ -458,7 +458,7 @@ export default function NewQuickQuotationPage() {
           ...prev.tripDetails,
           title: newTitle,
           destination: primaryDest,
-          theme: pkg.theme || pkg.category || prev.tripDetails.theme || "honeymoon",
+          theme: pkg.theme || (prev.tripDetails?.theme && prev.tripDetails.theme !== "general" ? prev.tripDetails.theme : (pkg.category && ["honeymoon", "mountain", "beach", "heritage", "safari", "adventure"].includes(String(pkg.category).toLowerCase()) ? String(pkg.category).toLowerCase() : prev.tripDetails?.theme || "honeymoon")),
           startDate: currentStart,
           endDate: currentEnd,
           nights: nights,

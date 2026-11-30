@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import QuickQuotation from "@/models/QuickQuotation";
+import Hotel from "@/models/Hotel";
 
 // ── GET /api/quick-quotations/code/[code] — Fetch public quick quote by code ───
 export async function GET(req, { params }) {
@@ -20,6 +22,55 @@ export async function GET(req, { params }) {
 
     if (!quickQuotation) {
       return NextResponse.json({ error: "Proposal not found or has been removed" }, { status: 404 });
+    }
+
+    // ── Fetch real hotel photos from Hotel collection for stays lacking images ──
+    try {
+      const hotelIdSet = new Set();
+      const collectHotelIds = (staysList) => {
+        if (!Array.isArray(staysList)) return;
+        staysList.forEach((s) => {
+          if (s?.hotelId && mongoose.Types.ObjectId.isValid(s.hotelId)) {
+            hotelIdSet.add(s.hotelId.toString());
+          }
+        });
+      };
+
+      collectHotelIds(quickQuotation.hotelStays);
+      if (Array.isArray(quickQuotation.accommodationOptions)) {
+        quickQuotation.accommodationOptions.forEach((opt) => collectHotelIds(opt?.hotelStays));
+      }
+
+      if (hotelIdSet.size > 0) {
+        const hotels = await Hotel.find({ _id: { $in: Array.from(hotelIdSet) } })
+          .select("_id name images")
+          .lean();
+        const hotelMap = {};
+        hotels.forEach((h) => {
+          const hImages = (h.images || []).map((img) => (typeof img === "string" ? img : img?.url)).filter(Boolean);
+          hotelMap[h._id.toString()] = hImages;
+        });
+
+        const injectHotelImages = (staysList) => {
+          if (!Array.isArray(staysList)) return;
+          staysList.forEach((s) => {
+            if ((!s.images || s.images.length === 0) && s.hotelId) {
+              const hImages = hotelMap[s.hotelId.toString()];
+              if (hImages && hImages.length > 0) {
+                s.images = hImages;
+                s.hotelImages = hImages;
+              }
+            }
+          });
+        };
+
+        injectHotelImages(quickQuotation.hotelStays);
+        if (Array.isArray(quickQuotation.accommodationOptions)) {
+          quickQuotation.accommodationOptions.forEach((opt) => injectHotelImages(opt?.hotelStays));
+        }
+      }
+    } catch (popErr) {
+      console.error("[QuickQuote Hotel Image Population Error]", popErr);
     }
 
     // Asynchronous non-blocking view tracking (faster response without DB write delay)

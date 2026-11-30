@@ -589,6 +589,13 @@ export default function HotelRateFinderDialog({
 
   function handleApplyHotel(item) {
     if (typeof onSelectHotel === "function") {
+      const hotelImgs = (item.hotel?.images || [])
+        .map((img) => (typeof img === "string" ? img : img?.url))
+        .filter(Boolean);
+      const roomImgs = (item.selectedRoom?.images || [])
+        .map((img) => (typeof img === "string" ? img : img?.url))
+        .filter(Boolean);
+
       onSelectHotel({
         hotelId: item.hotel._id,
         hotelName: item.hotel.name,
@@ -607,6 +614,9 @@ export default function HotelRateFinderDialog({
         features: item.allHotelFeats || [],
         matchedFeatures: item.matchedFeatures || [],
         hotelActivities: item.hotel?.activities || [],
+        images: hotelImgs.length > 0 ? hotelImgs : roomImgs,
+        hotelImages: hotelImgs,
+        roomImages: roomImgs,
       });
     }
     onClose();

@@ -231,6 +231,9 @@ export default function QuickAccommodationSection({
           matchedFeatures: selectedData.matchedFeatures || [],
           hotelActivities: selectedData.hotelActivities || [],
           selectedAddOns: selectedData.selectedAddOns || [],
+          images: selectedData.images || s.images || [],
+          hotelImages: selectedData.hotelImages || s.hotelImages || [],
+          roomImages: selectedData.roomImages || s.roomImages || [],
         };
       }
       return s;

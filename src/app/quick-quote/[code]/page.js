@@ -23,59 +23,87 @@ const DEFAULT_ADVISORY_POLICIES = [
 
 const THEMES = {
   honeymoon: {
+    id: "honeymoon",
     label: "Honeymoon & Romance",
+    emoji: "💕",
     icon: Heart,
-    bgImage: "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?w=1600&q=80",
+    bgImage: "/themes/honeymoon.jpg",
     color: "from-rose-500 via-pink-600 to-purple-600",
     badge: "bg-rose-50 text-rose-700 border-rose-200",
-    tagline: "Romantic Escapes, Candlelight Dinners & Sunset Stays",
+    badgePrint: "bg-rose-500/30 text-rose-200 border-rose-400/50",
+    badgeScreen: "bg-rose-500/20 text-rose-300 border-rose-400/30",
+    tagline: "Romantic Escapes, Candlelight Dinners & Sunset Stays 💕",
   },
   mountain: {
+    id: "mountain",
     label: "Mountain & Hills",
+    emoji: "🏔️",
     icon: Mountain,
-    bgImage: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=80",
+    bgImage: "/themes/mountain.jpg",
     color: "from-emerald-500 via-teal-600 to-cyan-700",
     badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    badgePrint: "bg-emerald-500/30 text-emerald-200 border-emerald-400/50",
+    badgeScreen: "bg-emerald-500/20 text-emerald-300 border-emerald-400/30",
     tagline: "Misty Peaks, Pine Valleys & Fresh Alpine Escapes 🏔️",
   },
   beach: {
+    id: "beach",
     label: "Beach & Coastal",
+    emoji: "🏖️",
     icon: Palmtree,
-    bgImage: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&q=80",
+    bgImage: "/themes/beach.jpg",
     color: "from-cyan-500 via-blue-600 to-indigo-600",
     badge: "bg-cyan-50 text-cyan-700 border-cyan-200",
+    badgePrint: "bg-cyan-500/30 text-cyan-200 border-cyan-400/50",
+    badgeScreen: "bg-cyan-500/20 text-cyan-300 border-cyan-400/30",
     tagline: "Golden Sands, Turquoise Waves & Houseboat Cruises 🏖️",
   },
   heritage: {
+    id: "heritage",
     label: "Heritage & Forts",
+    emoji: "🏰",
     icon: Castle,
-    bgImage: "https://images.unsplash.com/photo-1599661046289-e31897846e41?w=1600&q=80",
+    bgImage: "/themes/heritage.jpg",
     color: "from-purple-600 via-amber-600 to-orange-600",
-    badge: "bg-purple-50 text-purple-700 border-purple-200",
+    badge: "bg-amber-50 text-amber-800 border-amber-200",
+    badgePrint: "bg-amber-500/30 text-amber-200 border-amber-400/50",
+    badgeScreen: "bg-amber-500/20 text-amber-300 border-amber-400/30",
     tagline: "Historic Architecture, Palaces & Imperial Haveli Stays 🏰",
   },
   safari: {
+    id: "safari",
     label: "Nature & Safari",
+    emoji: "🌴",
     icon: Trees,
-    bgImage: "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=1600&q=80",
+    bgImage: "/themes/safari.jpg",
     color: "from-amber-500 via-emerald-600 to-green-700",
     badge: "bg-amber-50 text-amber-800 border-amber-200",
+    badgePrint: "bg-emerald-600/30 text-emerald-200 border-emerald-500/50",
+    badgeScreen: "bg-emerald-500/20 text-emerald-300 border-emerald-400/30",
     tagline: "Wildlife Sanctuaries, Lush Tea Gardens & Jungle Resorts 🌴",
   },
   adventure: {
+    id: "adventure",
     label: "Adventure & Thrill",
+    emoji: "⚡",
     icon: Flame,
-    bgImage: "https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=1600&q=80",
+    bgImage: "/themes/adventure.jpg",
     color: "from-orange-500 via-rose-600 to-indigo-700",
     badge: "bg-orange-50 text-orange-700 border-orange-200",
+    badgePrint: "bg-orange-500/30 text-orange-200 border-orange-400/50",
+    badgeScreen: "bg-orange-500/20 text-orange-300 border-orange-400/30",
     tagline: "High-Altitude Passes, Rafting & Unforgettable Road Trips ⚡",
   },
   general: {
+    id: "general",
     label: "Curated Holiday Experience",
+    emoji: "✈️",
     icon: Compass,
     bgImage: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1600&q=80",
     color: "from-indigo-600 via-blue-600 to-cyan-600",
     badge: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    badgePrint: "bg-indigo-500/30 text-indigo-200 border-indigo-400/50",
+    badgeScreen: "bg-indigo-500/20 text-indigo-300 border-indigo-400/30",
     tagline: "Handcrafted Itineraries, Premium Stays & Seamless Logistics ✈️",
   },
 };
@@ -103,6 +131,9 @@ export default function QuickQuotationPublicPage({ params }) {
   const [copied, setCopied] = useState(false);
   const [openPreviewDays, setOpenPreviewDays] = useState(() => new Set([0]));
   const [openPolicies, setOpenPolicies] = useState(() => new Set(["exclusions", 0]));
+  const [pdfFormatModalOpen, setPdfFormatModalOpen] = useState(false);
+  const [pdfMode, setPdfMode] = useState("original");
+  const [isPreparingPdf, setIsPreparingPdf] = useState(false);
 
   useEffect(() => {
     fetch(`/api/quick-quotations/code/${code}`)
@@ -148,6 +179,9 @@ export default function QuickQuotationPublicPage({ params }) {
       matchedFeatures: s.matchedFeatures || [],
       hotelActivities: s.hotelActivities || [],
       selectedAddOns: s.selectedAddOns || [],
+      images: s.images || s.hotelImages || [],
+      hotelImages: s.hotelImages || s.images || [],
+      roomImages: s.roomImages || [],
     }));
   }, [availableOptions, selectedOptionIdx, quickQuote]);
 
@@ -171,6 +205,37 @@ export default function QuickQuotationPublicPage({ params }) {
       setTimeout(() => setCopied(false), 2500);
     }
   }
+
+  const handleExportPdf = (mode) => {
+    setIsPreparingPdf(true);
+    setPdfMode(mode);
+    if (typeof document !== "undefined") {
+      if (mode === "compressed") {
+        document.body.classList.add("print-compressed");
+      } else {
+        document.body.classList.remove("print-compressed");
+      }
+    }
+
+    // Give browser time to load and decode compressed images before opening print dialog
+    setTimeout(() => {
+      setIsPreparingPdf(false);
+      setPdfFormatModalOpen(false);
+      window.print();
+    }, mode === "compressed" ? 500 : 150);
+  };
+
+  useEffect(() => {
+    const handleAfterPrint = () => {
+      if (typeof document !== "undefined") {
+        document.body.classList.remove("print-compressed");
+      }
+      setPdfMode("original");
+      setIsPreparingPdf(false);
+    };
+    window.addEventListener("afterprint", handleAfterPrint);
+    return () => window.removeEventListener("afterprint", handleAfterPrint);
+  }, []);
 
   if (loading) {
     return (
@@ -250,14 +315,77 @@ export default function QuickQuotationPublicPage({ params }) {
     return fallbackImage || currentTheme.bgImage || "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?w=1200&q=80";
   };
 
-  const getStayImage = (stay, destination) => {
-    if (stay?.images?.[0]) return stay.images[0];
-    if (stay?.hotelImages?.[0]) return stay.hotelImages[0];
-    if (stay?.roomImages?.[0]) return stay.roomImages[0];
-    return getDestinationImage(stay?.cityName || destination, null);
+  const resolveImageUrl = (img) => {
+    if (!img) return null;
+    if (typeof img === "string" && (img.startsWith("http") || img.startsWith("/") || img.startsWith("data:"))) return img;
+    if (typeof img === "object") {
+      if (img.url && typeof img.url === "string") return img.url;
+      if (img.secure_url && typeof img.secure_url === "string") return img.secure_url;
+      if (img.src && typeof img.src === "string") return img.src;
+    }
+    return null;
   };
 
-  const heroBackgroundImage = quickQuote.packageCoverImage?.url || quickQuote.coverImage?.url || getDestinationImage(tripDetails?.destination, currentTheme.bgImage);
+  const getCompressedImageUrl = (url, isCompressed = false, maxWidth = 380, quality = 35) => {
+    if (!url || typeof url !== "string") return url;
+    if (!isCompressed) return url;
+
+    // Cloudinary transformation injection
+    if (url.includes("res.cloudinary.com") && url.includes("/upload/")) {
+      return url.replace(/\/upload\/(?:c_scale,[^\/]+\/)?/, `/upload/c_scale,w_${maxWidth},q_${quality},f_jpg/`);
+    }
+
+    // Unsplash parameter transformation
+    if (url.includes("images.unsplash.com")) {
+      try {
+        const u = new URL(url);
+        u.searchParams.set("w", String(maxWidth));
+        u.searchParams.set("q", String(quality));
+        u.searchParams.set("auto", "format");
+        u.searchParams.delete("fit");
+        return u.toString();
+      } catch {
+        let clean = url.replace(/w=\d+/, `w=${maxWidth}`).replace(/q=\d+/, `q=${quality}`);
+        if (!clean.includes("w=")) clean += `&w=${maxWidth}`;
+        if (!clean.includes("q=")) clean += `&q=${quality}`;
+        return clean;
+      }
+    }
+
+    return url;
+  };
+
+  const getStayImage = (stay) => {
+    if (stay?.images && Array.isArray(stay.images) && stay.images.length > 0) {
+      for (const img of stay.images) {
+        const url = resolveImageUrl(img);
+        if (url) return url;
+      }
+    }
+    if (stay?.hotelImages && Array.isArray(stay.hotelImages) && stay.hotelImages.length > 0) {
+      for (const img of stay.hotelImages) {
+        const url = resolveImageUrl(img);
+        if (url) return url;
+      }
+    }
+    if (stay?.roomImages && Array.isArray(stay.roomImages) && stay.roomImages.length > 0) {
+      for (const img of stay.roomImages) {
+        const url = resolveImageUrl(img);
+        if (url) return url;
+      }
+    }
+    if (stay?.image) {
+      const url = resolveImageUrl(stay.image);
+      if (url) return url;
+    }
+    return "/no-hotel-image.svg";
+  };
+
+  const heroBackgroundImage =
+    quickQuote.packageCoverImage?.url ||
+    quickQuote.coverImage?.url ||
+    (themeKey && themeKey !== "general" && currentTheme?.bgImage ? currentTheme.bgImage : null) ||
+    getDestinationImage(tripDetails?.destination, currentTheme?.bgImage);
 
   const startDateStr = tripDetails?.startDate
     ? new Date(tripDetails.startDate).toLocaleDateString("en-IN", { weekday: "short", month: "short", day: "numeric", year: "numeric" })
@@ -445,7 +573,9 @@ export default function QuickQuotationPublicPage({ params }) {
   const advancePct = finalPrice > 0 ? Math.round((advancePayment / finalPrice) * 100) : 0;
 
   const agentPhone = createdBy?.phone || quickQuote.agencyPhone || "919876543210";
-  const agentName = createdBy?.name || "Plan My Honeymoon Specialist";
+  const rawAgentName = createdBy?.name || "";
+  const isAgentSuperUser = !rawAgentName || rawAgentName.toLowerCase().replace(/[\s_-]/g, "") === "superuser";
+  const agentName = isAgentSuperUser ? "Plan My Honeymoon Specialist" : rawAgentName;
   const agentEmail = createdBy?.email || "contact@planmyhoneymoon.com";
 
   // Accept Proposal Handler
@@ -476,17 +606,17 @@ export default function QuickQuotationPublicPage({ params }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans selection:bg-rose-500 selection:text-white pb-24 lg:pb-12 print:p-0 print:m-0 print:pb-0 print:bg-white print:min-h-0 overflow-x-hidden">
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans selection:bg-rose-500 selection:text-white pb-24 lg:pb-12 print:p-0 print:m-0 print:pb-0 print:bg-white print:min-h-0 overflow-x-hidden print:overflow-visible">
       {/* ── 📄 PDF LUXURY COVER PAGE (Full A4 Page 1 in Print / PDF Only) ── */}
-      <div className="hidden print:flex pdf-cover-page flex-col justify-between text-white relative overflow-hidden bg-slate-950 rounded-none w-full min-h-[296.5mm] h-[296.5mm] max-h-[296.5mm]">
-        {/* Full Bleed Background Image with dark luxury gradient */}
+      <div className="hidden print:flex pdf-cover-page flex-col justify-between text-white relative overflow-hidden bg-slate-950 rounded-none w-full min-h-[297mm] h-[297mm] max-h-[297mm]">
+        {/* Full Bleed Background Image with lighter luxury gradient */}
         <div className="absolute inset-0 z-0 w-full h-full">
           <img
-            src={heroBackgroundImage}
+            src={getCompressedImageUrl(heroBackgroundImage, pdfMode === "compressed", 800, 35)}
             alt={tripDetails?.title}
-            className="w-full h-full object-cover opacity-40 filter brightness-95"
+            className="w-full h-full object-cover opacity-75 filter brightness-100"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/50 to-slate-950/95" />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/20 to-slate-950/80" />
         </div>
 
         {/* Cover Header */}
@@ -497,15 +627,16 @@ export default function QuickQuotationPublicPage({ params }) {
             className="w-1/2 max-w-[50%] h-auto object-contain filter brightness-110 drop-shadow-xl mx-auto"
           />
           <p className="text-[11.5px] sm:text-[12.5px] font-bold text-amber-300 tracking-wider uppercase mt-1.5 drop-shadow-sm">
-            India’s Leading Honeymoon Travel Company
+            {themeKey === "honeymoon" ? "India’s Leading Honeymoon Travel Company" : "India’s Premier Experiential Travel Specialist"}
           </p>
         </div>
 
         {/* Cover Center Content */}
         <div className="relative z-10 pt-2 pb-6 space-y-5 sm:space-y-6 max-w-4xl mt-auto mb-8">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-3.5 py-1 rounded-full bg-rose-500/30 text-rose-200 border border-rose-400/50 text-[11px] font-black uppercase tracking-wider">
-              💑 {currentTheme.label}
+            <span className={`px-3.5 py-1 rounded-full ${currentTheme.badgePrint || "bg-rose-500/30 text-rose-200 border-rose-400/50"} text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 backdrop-blur-md`}>
+              <span>{currentTheme.emoji || "✨"}</span>
+              <span>{currentTheme.label}</span>
             </span>
             <span className="px-3 py-1 rounded-full bg-white/10 text-white border border-white/20 text-[11px] font-bold">
               {tripDetails?.nights} Nights / {tripDetails?.days} Days
@@ -516,10 +647,10 @@ export default function QuickQuotationPublicPage({ params }) {
             <p className="text-[13px] font-black uppercase tracking-widest text-amber-300">
               Prepared Exclusively For
             </p>
-            <h2 className="text-[32px] font-black text-white font-serif tracking-tight">
+            <h2 className="text-[32px] font-black text-white font-serif tracking-tight pdf-guest-name">
               {client?.name || "Our Valued Traveler"}
             </h2>
-            <h1 className="text-[26px] font-black text-slate-100 leading-snug">
+            <h1 className="text-[26px] font-black text-pink-400 leading-snug pdf-destination-heading pdf-cover-title">
               {tripDetails?.title}
             </h1>
             <p className="text-[13.5px] text-slate-300 font-medium italic">
@@ -531,7 +662,7 @@ export default function QuickQuotationPublicPage({ params }) {
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 pt-2">
             <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
               <p className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider text-amber-300">📍 Destination</p>
-              <p className="text-[12px] sm:text-[13px] font-black text-white truncate">{tripDetails?.destination || "Custom Route"}</p>
+              <p className="text-[12px] sm:text-[13px] font-black text-white truncate pdf-destination-heading">{tripDetails?.destination || "Custom Route"}</p>
             </div>
             <div className="p-2.5 sm:p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
               <p className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider text-sky-300">📅 Travel Dates</p>
@@ -620,7 +751,7 @@ export default function QuickQuotationPublicPage({ params }) {
           {/* Print / Save PDF Button */}
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => setPdfFormatModalOpen(true)}
             className="h-9 px-2.5 sm:px-3.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-[12px] transition-all flex items-center gap-1.5 shadow-2xs active:scale-95"
             title="Save PDF / Print"
           >
@@ -657,7 +788,7 @@ export default function QuickQuotationPublicPage({ params }) {
           </thead>
           <tbody className="w-full">
             <tr>
-              <td className="p-0 border-0 print:px-[16mm] space-y-8 print:space-y-6">
+              <td className="p-0 border-0 print:px-[16mm] space-y-8 print:space-y-4">
                 {/* ── 🖨️ Dedicated Printable Header (Page 2+ in PDF/Print) ── */}
                 <div className="hidden print:block mb-6 pb-3 border-b-2 border-slate-900 print-header">
                   <div className="flex items-center justify-end">
@@ -674,28 +805,33 @@ export default function QuickQuotationPublicPage({ params }) {
 
                 {/* ── 1. Hero Showcase Banner (Screen Only - Hidden in Print to Avoid Duplicacy) ── */}
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-slate-950 border border-slate-800 text-white print:hidden">
-          {/* Background Theme / Cover Image with Gradient Overlay */}
+          {/* Background Theme / Cover Image with Reduced Overlay for Higher Vibrancy */}
           <div className="absolute inset-0 z-0">
             <img
               src={heroBackgroundImage}
               alt={tripDetails?.title || currentTheme.label}
-              className="w-full h-full object-cover opacity-40 filter brightness-95 scale-105"
+              className="w-full h-full object-cover opacity-80 filter brightness-100 scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-black/10" />
           </div>
 
           {/* Hero Content */}
           <div className="relative z-10 p-4 sm:p-7 md:p-10 space-y-4 sm:space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-amber-300 text-[11px] font-black uppercase tracking-wider border border-white/15">
+                <span className={`flex items-center gap-1.5 px-3 py-1 rounded-full backdrop-blur-md text-[11px] font-black uppercase tracking-wider border shadow-sm ${currentTheme.badgeScreen || "bg-white/10 text-amber-300 border-white/15"}`}>
                   <ThemeIcon className="w-3.5 h-3.5" />
-                  {currentTheme.label}
+                  <span>{currentTheme.label}</span>
                 </span>
 
-                {isCouple && (
+                {isCouple && themeKey === "honeymoon" && (
                   <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/30 backdrop-blur-md text-rose-200 text-[11px] font-black border border-rose-400/40">
                     <Sparkles className="w-3 h-3 text-rose-300" /> Couple Romantic Escape
+                  </span>
+                )}
+                {isCouple && themeKey !== "honeymoon" && (
+                  <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-slate-200 text-[11px] font-bold border border-white/20">
+                    <Users className="w-3 h-3 text-amber-300" /> 2 Travelers
                   </span>
                 )}
 
@@ -713,9 +849,9 @@ export default function QuickQuotationPublicPage({ params }) {
 
             <div className="space-y-2 max-w-3xl">
               <p className="text-[12px] sm:text-[13px] font-bold text-amber-300 tracking-wide uppercase">
-                Prepared Exclusively for {client?.name || "Our Valued Traveler"}
+                Prepared Exclusively for <span className="pdf-guest-name font-serif text-[13.5px] font-bold">{client?.name || "Our Valued Traveler"}</span>
               </p>
-              <h1 className="text-[22px] sm:text-[30px] md:text-[36px] font-black leading-tight tracking-tight text-white font-serif">
+              <h1 className="text-[22px] sm:text-[30px] md:text-[36px] font-black leading-tight tracking-tight text-white font-serif pdf-destination-heading">
                 {tripDetails?.title}
               </h1>
               <p className="text-[13px] sm:text-[14px] text-slate-300 font-medium">
@@ -767,15 +903,15 @@ export default function QuickQuotationPublicPage({ params }) {
         </div>
 
         {/* ── 💑 Romantic Honeymoon Welcome Letter Box (Page 2 Top in Print) ── */}
-        <div className="hidden print:block mb-5 p-5 rounded-2xl bg-gradient-to-r from-rose-50/90 via-amber-50/70 to-rose-50/90 border-2 border-rose-300 avoid-break shadow-2xs">
+        <div className="hidden print:block mb-5 print:mb-3.5 p-5 print:p-3.5 rounded-2xl bg-gradient-to-r from-rose-50/90 via-amber-50/70 to-rose-50/90 border-2 border-rose-300 avoid-break shadow-2xs">
           <div className="flex items-center justify-between pb-2 border-b border-rose-200/80">
             <div className="flex items-center gap-2">
               <span className="text-[18px]">💑</span>
-              <h3 className="text-[13.5px] font-black text-rose-950 uppercase tracking-wider font-serif">
+              <h3 className="text-[13.5px] font-black text-rose-950 uppercase tracking-wider font-serif pdf-section-heading welcome-letter-title">
                 A Warm Honeymoon Welcome
               </h3>
             </div>
-            <span className="text-[10.5px] font-black text-rose-700 bg-white px-2.5 py-0.5 rounded-full border border-rose-300">
+            <span className="text-[10.5px] font-black text-rose-700 bg-white px-2.5 py-0.5 rounded-full border border-rose-300 pdf-guest-name">
               Handcrafted For {client?.name || "Our Valued Couple"}
             </span>
           </div>
@@ -806,24 +942,25 @@ export default function QuickQuotationPublicPage({ params }) {
                 return (
                   <div
                     key={idx}
-                    className="p-5 rounded-3xl bg-slate-50 border border-slate-200/90 flex flex-col gap-4 hover:border-amber-400/80 transition-all group avoid-break break-inside-avoid hotel-card"
+                    className="p-5 print:p-2.5 rounded-3xl print:rounded-none bg-slate-50 print:bg-white border border-slate-200/90 print:border-0 print:border-b print:border-slate-200 flex flex-col gap-4 print:gap-2 hover:border-amber-400/80 transition-all group avoid-break break-inside-avoid hotel-card"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div className="flex items-start gap-3.5 flex-1 min-w-0">
-                        {/* Print / Screen Hotel Thumbnail Image */}
-                        <div className="hidden print:block w-24 h-18 relative rounded-xl overflow-hidden flex-shrink-0 border border-slate-200">
+                        {/* Screen & Print Hotel Photograph with Night Badge (16:9 Aspect Ratio) */}
+                        <div className="w-24 h-16 sm:w-28 sm:h-20 print:w-28 print:h-[63px] print:aspect-[16/9] relative rounded-2xl print:rounded-lg overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100 shadow-2xs group-hover:border-amber-400 transition-all">
                           <img
-                            src={getStayImage(stay, tripDetails?.destination)}
+                            src={getCompressedImageUrl(getStayImage(stay), pdfMode === "compressed", 360, 30)}
                             alt={stay.hotelName}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                             crossOrigin="anonymous"
                             loading="eager"
+                            onError={(e) => {
+                              e.currentTarget.src = "/no-hotel-image.svg";
+                            }}
                           />
-                        </div>
-
-                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex flex-col items-center justify-center flex-shrink-0 shadow-xs font-black print:hidden">
-                          <span className="text-[15px] leading-none font-mono">{stayNights}N</span>
-                          <span className="text-[8.5px] uppercase tracking-tighter text-amber-100 mt-0.5">Stay</span>
+                          <span className="absolute bottom-1 left-1 bg-slate-950/80 text-amber-300 text-[8px] sm:text-[8.5px] font-mono font-bold px-1.5 py-0.2 rounded shadow-xs backdrop-blur-2xs">
+                            {stayNights}N
+                          </span>
                         </div>
 
                         <div className="space-y-1.5 flex-1 min-w-0">
@@ -854,7 +991,7 @@ export default function QuickQuotationPublicPage({ params }) {
                             </div>
                           </div>
 
-                          <h3 className="text-[17px] font-black text-slate-900 group-hover:text-amber-600 transition-colors leading-snug">
+                          <h3 className="text-[17px] print:text-[14.5px] font-black text-slate-900 group-hover:text-amber-600 transition-colors leading-snug">
                             {stay.hotelName || "Quality Certified Hotel"}
                           </h3>
 
@@ -965,8 +1102,8 @@ export default function QuickQuotationPublicPage({ params }) {
               return (
                 <>
                   {/* ── Screen View (Single Interactive Option with Tabs) + Print View for Single Option ── */}
-                  <section className={`bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-5 ${availableOptions.length > 1 ? "print:hidden" : ""}`}>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                  <section className={`bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 print:p-4 print:rounded-2xl shadow-xs space-y-5 print:space-y-3.5 ${availableOptions.length > 1 ? "print:hidden" : ""}`}>
+                    <div className="showcase-title-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                       <div className="flex items-center gap-2.5">
                         <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold shadow-xs">
                           <Hotel className="w-5 h-5" />
@@ -1035,7 +1172,7 @@ export default function QuickQuotationPublicPage({ params }) {
                     )}
 
                     {/* Stays List */}
-                    <div className="space-y-4">
+                    <div className="space-y-4 print:space-y-0 print:bg-white print:rounded-2xl print:border-0 print:overflow-hidden">
                       {activeStays.map((stay, idx) => renderStayCard(stay, idx, activeStays))}
                     </div>
 
@@ -1057,231 +1194,176 @@ export default function QuickQuotationPublicPage({ params }) {
                     </div>
                   </section>
 
-                  {/* ── Print-Only Multi-Package Showcase (Render ALL Options with Pricing Badges) ── */}
+                  {/* ── Print-Only Multi-Package Showcase (Minimalist Travel Editorial Layout) ── */}
                   {availableOptions.length > 1 && (
-                    <section className="hidden print:block space-y-6">
-                      <div className="p-4 rounded-2xl bg-white border border-slate-300 pb-3">
+                    <section className="hidden print:block space-y-3.5 print:space-y-3">
+                      {/* Minimalist Section Header */}
+                      <div className="showcase-title-card p-3 print:p-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold">
-                            <Hotel className="w-4 h-4" />
+                          <div className="w-7 h-7 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center font-bold">
+                            <Hotel className="w-3.5 h-3.5" />
                           </div>
                           <div>
-                            <h2 className="text-[16px] font-black text-slate-900">Hotel Accommodation Portfolio Showcase</h2>
-                            <p className="text-[10.5px] text-slate-500">
-                              Comprehensive accommodation options and verified hotel stays tailored for your trip
+                            <div className="flex items-center gap-2">
+                              <h2 className="text-[14px] font-bold text-slate-900 tracking-tight pdf-section-heading">
+                                Hotel Accommodation Portfolio Showcase
+                              </h2>
+                              <span className="text-[9px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.2 rounded border border-slate-200">
+                                Curated Portfolio
+                              </span>
+                            </div>
+                            <p className="text-[9px] text-slate-500 font-normal">
+                              Curated verified stays and bespoke hotel portfolios across your tailored package options
                             </p>
                           </div>
                         </div>
+                        <span className="text-[9px] font-medium text-slate-600 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                          {availableOptions.length} Options
+                        </span>
                       </div>
 
                       {availableOptions.map((opt, oIdx) => {
                         const optResolved = resolveOptionPricing(opt, oIdx === 0);
                         const optFinalPrice = optResolved.finalPrice;
-                        let optAdvance = 0;
-                        if (advanceType === "percentage") {
-                          optAdvance = Math.round((optFinalPrice * advancePercentage) / 100);
-                        } else if (Number(pricing?.advanceAmount) > 0) {
-                          optAdvance = Math.min(optFinalPrice, Number(pricing.advanceAmount));
-                        } else {
-                          optAdvance = Math.round(optFinalPrice * 0.25);
-                        }
 
                         const optStays = mapRawStays(opt);
                         const optNightsTotal = optStays.reduce((acc, s) => acc + (Math.max(1, parseInt(s.nights, 10) || 1)), 0);
 
                         return (
-                          <div key={oIdx} className="p-5 rounded-3xl bg-white border-2 border-slate-300 space-y-4 avoid-break mb-6">
-                            {/* Package Tier Header Banner with Live Pricing */}
-                            <div className="p-3.5 rounded-2xl bg-slate-900 text-white flex items-center justify-between gap-4 border border-slate-700">
-                              <div className="space-y-0.5">
-                                <div className="flex items-center gap-2">
-                                  <span className="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-mono font-black text-[10px]">
-                                    Option {oIdx + 1}
-                                  </span>
-                                  <h3 className="text-[14px] font-black text-white">
-                                    {opt.label || (oIdx === 0 ? "Standard Tier" : `Option ${oIdx + 1}`)}
-                                  </h3>
-                                </div>
-                                <p className="text-[10px] text-slate-300">
-                                  {optNightsTotal} Nights Total • {totalRooms} Private Room(s) • {numPax} {numPax === 1 ? "Guest" : "Guests"}
-                                </p>
+                          <div
+                            key={oIdx}
+                            style={{ backgroundColor: "#FBF6F6" }}
+                            className="hotel-option-group rounded-xl border border-[#A34B68]/20 p-2.5 print:p-2 space-y-2 mb-3.5 print:mb-2.5"
+                          >
+                            {/* Minimalist Option Tier Header (#A34B68 Accent Theme) */}
+                            <div
+                              style={{ backgroundColor: "#A34B68" }}
+                              className="option-tier-header px-3.5 py-2.5 rounded-lg text-white flex items-center justify-between gap-3 shadow-2xs"
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="px-2 py-0.5 rounded bg-white/20 text-white backdrop-blur-xs font-mono font-bold text-[9px] uppercase tracking-wider border border-white/30">
+                                  Option {oIdx + 1}
+                                </span>
+                                <h3 className="text-[13px] font-bold text-white truncate">
+                                  {opt.label || (oIdx === 0 ? "Standard Tier" : `Option ${oIdx + 1}`)}
+                                </h3>
+                                <span className="text-[9.5px] text-white/80 font-normal hidden sm:inline">
+                                  · {optNightsTotal} Nights Total · {totalRooms} Room(s) · {numPax} {numPax === 1 ? "Guest" : "Guests"}
+                                </span>
                               </div>
 
-                              <div className="text-right space-y-0.5 flex-shrink-0">
-                                <div className="flex items-center gap-1.5 justify-end">
-                                  <span className="text-[9.5px] uppercase font-bold text-slate-400">Total Price:</span>
-                                  <span className="text-[15px] font-mono font-black text-amber-300">
-                                    ₹{optFinalPrice.toLocaleString("en-IN")}
-                                  </span>
-                                </div>
-                                <p className="text-[9px] text-slate-300">
-                                  Token ({advancePct}%): ₹{optAdvance.toLocaleString("en-IN")}
-                                </p>
+                              <div className="text-right flex-shrink-0 flex items-center gap-1.5">
+                                <span className="text-[9px] uppercase font-medium text-white/80">Total:</span>
+                                <span className="text-[14.5px] font-mono font-bold text-white drop-shadow-xs">
+                                  ₹{optFinalPrice.toLocaleString("en-IN")}
+                                </span>
                               </div>
                             </div>
 
-                            {/* Stays List for This Specific Package */}
-                            <div className="space-y-3.5">
-                              {optStays.map((stay, sIdx) => renderStayCard(stay, sIdx, optStays))}
+                            {/* Minimalist Hotel Cards (Clean Neutral Typography & 16:9 Aspect Ratio) */}
+                            <div className="bg-white rounded-lg overflow-hidden hotel-card-list border-0">
+                              {optStays.map((stay, sIdx) => {
+                                const planDesc = MEAL_PLAN_DESCRIPTIONS[stay.mealPlan] || {
+                                  badge: stay.mealPlan || "EP",
+                                  description: "Meals as per plan",
+                                };
+                                const dates = getStayDates(sIdx, optStays);
+                                const stayNights = Math.max(1, parseInt(stay.nights, 10) || 1);
+                                const addOnsList = stay.selectedAddOns || [];
+
+                                return (
+                                  <div
+                                    key={sIdx}
+                                    className="hotel-card bg-white py-2.5 px-1.5 flex items-center justify-between gap-3.5 border-0 border-b border-slate-200 last:border-b-0"
+                                  >
+                                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                                      {/* 16:9 Cinematic Hotel Thumbnail */}
+                                      <div className="w-28 h-[63px] aspect-[16/9] rounded-lg overflow-hidden flex-shrink-0 relative border border-slate-200 bg-slate-100">
+                                        <img
+                                          src={getCompressedImageUrl(getStayImage(stay), pdfMode === "compressed", 360, 30)}
+                                          alt={stay.hotelName}
+                                          className="w-full h-full object-cover"
+                                          crossOrigin="anonymous"
+                                          loading="eager"
+                                          onError={(e) => {
+                                            e.currentTarget.src = "/no-hotel-image.svg";
+                                          }}
+                                        />
+                                        <span className="absolute bottom-1 left-1 bg-slate-950/80 text-amber-300 text-[8px] font-mono font-semibold px-1 py-0.2 rounded backdrop-blur-2xs">
+                                          {stayNights}N
+                                        </span>
+                                      </div>
+
+                                      <div className="space-y-0.5 min-w-0 flex-1">
+                                        {/* Line 1: Location & Dates in subtle dot-separated typography */}
+                                        <div className="flex items-center gap-1.5 text-[9.5px] text-slate-500 font-medium">
+                                          <span className="font-bold text-slate-800 flex items-center gap-0.5">
+                                            <MapPin className="w-2.5 h-2.5 text-amber-600 inline" />
+                                            {stay.cityName || "Destination"}
+                                          </span>
+                                          {dates && (
+                                            <>
+                                              <span className="text-slate-300">·</span>
+                                              <span className="text-slate-600">
+                                                {dates.checkInStr} → {dates.checkOutStr}
+                                              </span>
+                                            </>
+                                          )}
+                                          {stay.category && stay.category !== "None" && (
+                                            <>
+                                              <span className="text-slate-300">·</span>
+                                              <span className="text-slate-600 font-semibold">{stay.category}</span>
+                                            </>
+                                          )}
+                                        </div>
+
+                                        {/* Line 2: Hotel Name + Stars */}
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                          <h4 className="text-[13px] font-bold text-slate-900 truncate leading-snug">
+                                            {stay.hotelName || "Quality Certified Hotel"}
+                                          </h4>
+                                          <div className="flex text-amber-400 flex-shrink-0">
+                                            {[...Array(Math.min(5, Math.max(1, stay.starRating || 3)))].map((_, i) => (
+                                              <Star key={i} className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                                            ))}
+                                          </div>
+                                        </div>
+
+                                        {/* Line 3: Room Type & Add-ons */}
+                                        <div className="flex items-center gap-1.5 text-[9.5px] text-slate-500 font-normal">
+                                          <span className="text-slate-700 font-medium">
+                                            {stay.roomType || "Deluxe AC Room"}
+                                          </span>
+                                          <span className="text-slate-300">·</span>
+                                          <span>{totalRooms} Room(s) ({numPax} Guests)</span>
+                                          {addOnsList.length > 0 && (
+                                            <>
+                                              <span className="text-slate-300">·</span>
+                                              <span className="text-purple-700 font-medium">
+                                                {addOnsList.map((a) => (typeof a === "string" ? a : a.name)).join(", ")}
+                                              </span>
+                                            </>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    {/* Right Column: Pinkish Meal Plan Pill (#A34B68 Accent tone) */}
+                                    <div className="flex items-center justify-end flex-shrink-0 text-right pl-2">
+                                      <span
+                                        style={{ backgroundColor: "#FBF6F6", color: "#A34B68" }}
+                                        className="px-2.5 py-1 rounded-md text-[10.5px] font-bold border-0"
+                                      >
+                                        {planDesc.badge || stay.mealPlan || "EP"}
+                                      </span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
                             </div>
                           </div>
                         );
                       })}
-
-                      {/* ── 📊 Layout 4: Side-by-Side Multi-Tier Commercial Comparison Deck ── */}
-                      <div className="p-5 rounded-3xl bg-white border-2 border-slate-900 avoid-break mt-6">
-                        <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-                          <div className="flex items-center gap-2">
-                            <div className="w-7 h-7 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center font-bold text-[12px]">
-                              📊
-                            </div>
-                            <div>
-                              <h3 className="text-[13.5px] font-black text-slate-900 uppercase tracking-wide">
-                                Multi-Tier Accommodation &amp; Commercial Valuation Matrix
-                              </h3>
-                              <p className="text-[9.5px] text-slate-500">
-                                Side-by-side comparison of stay categories, meal plans, room specifications &amp; package commercials
-                              </p>
-                            </div>
-                          </div>
-                          <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-300">
-                            {availableOptions.length} Package Tiers
-                          </span>
-                        </div>
-
-                        <div className="overflow-x-auto mt-3 scrollbar-thin">
-                          <table className="w-full min-w-[580px] text-left border-collapse text-[10px]">
-                            <thead>
-                              <tr className="bg-slate-900 text-white">
-                                <th className="p-2.5 font-bold uppercase tracking-wider text-[9px] w-1/4">Specification / Detail</th>
-                                {availableOptions.map((opt, oIdx) => (
-                                  <th key={oIdx} className="p-2.5 font-black uppercase text-amber-300 text-[10px]">
-                                    {opt.label || (oIdx === 0 ? "Standard Tier" : `Option ${oIdx + 1}`)}
-                                  </th>
-                                ))}
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-200 text-slate-800 font-medium">
-                              {/* Row 1: Key Verified Stays */}
-                              <tr className="bg-slate-50/50">
-                                <td className="p-2.5 font-bold text-slate-900">🏨 Key Verified Stays</td>
-                                {availableOptions.map((opt, oIdx) => {
-                                  const optStays = mapRawStays(opt);
-                                  return (
-                                    <td key={oIdx} className="p-2.5 text-slate-700 font-semibold leading-relaxed">
-                                      {optStays.map((s) => s.hotelName).filter(Boolean).join(" • ") || "Quality Certified Hotels"}
-                                    </td>
-                                  );
-                                })}
-                              </tr>
-
-                              {/* Row 2: Room Categories */}
-                              <tr>
-                                <td className="p-2.5 font-bold text-slate-900">🛏️ Room Type Assigned</td>
-                                {availableOptions.map((opt, oIdx) => {
-                                  const optStays = mapRawStays(opt);
-                                  const roomTypes = Array.from(new Set(optStays.map((s) => s.roomType).filter(Boolean)));
-                                  return (
-                                    <td key={oIdx} className="p-2.5 text-slate-800 font-semibold">
-                                      {roomTypes.join(" / ") || "Deluxe AC Room"}
-                                    </td>
-                                  );
-                                })}
-                              </tr>
-
-                              {/* Row 3: Meal Plans */}
-                              <tr className="bg-slate-50/50">
-                                <td className="p-2.5 font-bold text-slate-900">🍽️ Meal Plan Included</td>
-                                {availableOptions.map((opt, oIdx) => {
-                                  const optStays = mapRawStays(opt);
-                                  const plans = Array.from(new Set(optStays.map((s) => s.mealPlan).filter(Boolean)));
-                                  return (
-                                    <td key={oIdx} className="p-2.5 text-emerald-800 font-bold">
-                                      {plans.map((p) => MEAL_PLAN_DESCRIPTIONS[p]?.badge || p).join(" + ") || "Breakfast Included"}
-                                    </td>
-                                  );
-                                })}
-                              </tr>
-
-                              {/* Row 4: Total Net Package Price */}
-                              <tr className="bg-slate-100 font-black text-slate-900">
-                                <td className="p-2.5 text-[10.5px] uppercase text-slate-900">💰 Total Net Package Price</td>
-                                {availableOptions.map((opt, oIdx) => {
-                                  const optResolved = resolveOptionPricing(opt, oIdx === 0);
-                                  return (
-                                    <td key={oIdx} className="p-2.5 font-mono text-[13px] text-slate-900">
-                                      ₹{optResolved.finalPrice.toLocaleString("en-IN")}
-                                    </td>
-                                  );
-                                })}
-                              </tr>
-
-                              {/* Row 5: Booking Advance Token */}
-                              <tr>
-                                <td className="p-2.5 font-bold text-amber-900">⚡ Booking Advance Token ({advancePct}%)</td>
-                                {availableOptions.map((opt, oIdx) => {
-                                  const optResolved = resolveOptionPricing(opt, oIdx === 0);
-                                  let optAdvance = 0;
-                                  if (advanceType === "percentage") {
-                                    optAdvance = Math.round((optResolved.finalPrice * advancePercentage) / 100);
-                                  } else if (Number(pricing?.advanceAmount) > 0) {
-                                    optAdvance = Math.min(optResolved.finalPrice, Number(pricing.advanceAmount));
-                                  } else {
-                                    optAdvance = Math.round(optResolved.finalPrice * 0.25);
-                                  }
-                                  return (
-                                    <td key={oIdx} className="p-2.5 font-mono font-bold text-amber-800">
-                                      ₹{optAdvance.toLocaleString("en-IN")}
-                                    </td>
-                                  );
-                                })}
-                              </tr>
-
-                              {/* Row 8: Balance at Check-in */}
-                              <tr className="bg-slate-50/50">
-                                <td className="p-2.5 font-bold text-slate-700">💳 Balance Due at Check-in</td>
-                                {availableOptions.map((opt, oIdx) => {
-                                  const optResolved = resolveOptionPricing(opt, oIdx === 0);
-                                  let optAdvance = 0;
-                                  if (advanceType === "percentage") {
-                                    optAdvance = Math.round((optResolved.finalPrice * advancePercentage) / 100);
-                                  } else if (Number(pricing?.advanceAmount) > 0) {
-                                    optAdvance = Math.min(optResolved.finalPrice, Number(pricing.advanceAmount));
-                                  } else {
-                                    optAdvance = Math.round(optResolved.finalPrice * 0.25);
-                                  }
-                                  const balance = Math.max(0, optResolved.finalPrice - optAdvance);
-                                  return (
-                                    <td key={oIdx} className="p-2.5 font-mono text-slate-700">
-                                      ₹{balance.toLocaleString("en-IN")}
-                                    </td>
-                                  );
-                                })}
-                              </tr>
-
-                              {/* Row 9: Tier Upgrade Delta */}
-                              <tr className="bg-amber-50/70 font-bold text-slate-900">
-                                <td className="p-2.5 text-amber-900">🏷️ Tier Pricing Status</td>
-                                {availableOptions.map((opt, oIdx) => {
-                                  const optResolved = resolveOptionPricing(opt, oIdx === 0);
-                                  const delta = optResolved.finalPrice - basePricingResolved.finalPrice;
-                                  return (
-                                    <td key={oIdx} className="p-2.5 font-bold">
-                                      {delta === 0 ? (
-                                        <span className="text-emerald-800">Base Selection</span>
-                                      ) : delta > 0 ? (
-                                        <span className="text-amber-900">+₹{delta.toLocaleString("en-IN")} Upgrade</span>
-                                      ) : (
-                                        <span className="text-emerald-700">-₹{Math.abs(delta).toLocaleString("en-IN")} Savings</span>
-                                      )}
-                                    </td>
-                                  );
-                                })}
-                              </tr>
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
                     </section>
                   )}
                 </>
@@ -1290,7 +1372,7 @@ export default function QuickQuotationPublicPage({ params }) {
 
             {/* Day-by-Day Tour Itinerary Timeline */}
             {quickQuote.itinerary && quickQuote.itinerary.length > 0 && (
-              <section className="bg-white rounded-3xl border border-slate-200/90 hover:border-indigo-400/80 p-6 sm:p-7 shadow-xs transition-all space-y-5">
+              <section className="bg-white rounded-3xl print:rounded-2xl border border-slate-200/90 hover:border-indigo-400/80 p-6 sm:p-7 print:p-4 shadow-xs transition-all space-y-5 print:space-y-3.5 print-itinerary-section">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-black shadow-xs flex-shrink-0">
@@ -1298,7 +1380,7 @@ export default function QuickQuotationPublicPage({ params }) {
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h2 className="text-[17px] font-black text-slate-900">Day-by-Day Tour Itinerary</h2>
+                        <h2 className="text-[17px] font-black text-slate-900 pdf-section-heading">Day-by-Day Tour Itinerary</h2>
                         <span className="text-[10.5px] font-black text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">
                           {quickQuote.itinerary.length} Days Planned
                         </span>
@@ -1326,159 +1408,143 @@ export default function QuickQuotationPublicPage({ params }) {
                   </button>
                 </div>
 
-                {/* Accordion Stream Layout */}
-                <div className="space-y-3.5">
-                  {quickQuote.itinerary.map((dayItem, idx) => {
-                    const isOpen = openPreviewDays.has(idx);
-                    const matchingStay = getStayForDay(idx, activeStays);
-                    const mealInfo = getMealsFromStay(matchingStay, idx, quickQuote.itinerary.length);
-                    const cityLeg = dayItem.city || matchingStay?.cityName || quickQuote.tripDetails?.destination;
-                    const meals = dayItem.meals || mealInfo.meals || { breakfast: false, lunch: false, dinner: false };
-                    const hasAnyMeal = Boolean(meals.breakfast || meals.lunch || meals.dinner);
+                {/* ── Option 1: Vertical Connected Travel Timeline Stream ── */}
+                <div className="relative pl-3 sm:pl-4 print:pl-2">
+                  {/* Continuous Vertical Timeline Line */}
+                  <div className="absolute left-[26px] sm:left-[30px] print:left-[22px] top-6 bottom-6 w-[2.5px] bg-gradient-to-b from-pink-400 via-rose-300 to-pink-400/30 print:bg-pink-300 pointer-events-none z-0" />
 
-                    return (
-                      <div
-                        key={idx}
-                        className={`group relative rounded-3xl bg-white border transition-all duration-200 overflow-hidden avoid-break break-inside-avoid ${
-                          isOpen
-                            ? "border-indigo-300 shadow-md ring-2 ring-indigo-500/10"
-                            : "border-slate-200/90 hover:border-amber-400/80 shadow-xs hover:shadow-sm"
-                        }`}
-                      >
-                        <div
-                          className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-indigo-500 to-purple-500 transition-opacity ${
-                            isOpen ? "opacity-100" : "opacity-40 group-hover:opacity-100"
-                          }`}
-                        />
+                  <div className="space-y-6 print:space-y-4 relative z-10">
+                    {quickQuote.itinerary.map((dayItem, idx) => {
+                      const isOpen = openPreviewDays.has(idx);
+                      const matchingStay = getStayForDay(idx, activeStays);
+                      const mealInfo = getMealsFromStay(matchingStay, idx, quickQuote.itinerary.length);
+                      const cityLeg = dayItem.city || matchingStay?.cityName || quickQuote.tripDetails?.destination;
+                      const meals = dayItem.meals || mealInfo.meals || { breakfast: false, lunch: false, dinner: false };
+                      const hasAnyMeal = Boolean(meals.breakfast || meals.lunch || meals.dinner);
+                      const isLast = idx === quickQuote.itinerary.length - 1;
 
-                        {/* Top Row: Hero Day Number + Title + City & Meals (Clickable Accordion Header) */}
+                      return (
                         <div
-                          onClick={() => {
-                            setOpenPreviewDays((prev) => {
-                              const next = new Set(prev);
-                              if (next.has(idx)) next.delete(idx);
-                              else next.add(idx);
-                              return next;
-                            });
-                          }}
-                          className={`p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 cursor-pointer select-none transition-colors ${
-                            isOpen ? "bg-slate-50/60 border-b border-slate-100" : "bg-white hover:bg-slate-50/40"
-                          }`}
+                          key={idx}
+                          className="itinerary-timeline-node group relative flex items-start gap-3.5 sm:gap-4 print:gap-3"
                         >
-                          <div className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
-                            {/* Hero Day Squircle Tile */}
-                            <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-amber-400 flex flex-col items-center justify-center flex-shrink-0 shadow-md ring-2 ring-amber-400/20">
-                              <span className="font-mono font-black text-[15px] sm:text-[17px] leading-none">
+                          {/* Circular Timeline Node Marker */}
+                          <div className="flex flex-col items-center flex-shrink-0 pt-0.5">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 print:w-9 print:h-9 rounded-full bg-gradient-to-br from-pink-600 via-rose-600 to-pink-700 text-white flex flex-col items-center justify-center shadow-sm ring-4 ring-white print:ring-2 print:ring-white z-10">
+                              <span className="font-mono font-black text-[13px] sm:text-[14px] print:text-[11.5px] leading-none text-white">
                                 {String(dayItem.day || idx + 1).padStart(2, "0")}
                               </span>
-                              <span className="text-[8px] font-black tracking-widest text-slate-400 uppercase mt-0.5">
+                              <span className="text-[6.5px] print:text-[5.5px] font-black tracking-widest text-pink-200 uppercase mt-0.5">
                                 DAY
                               </span>
                             </div>
+                          </div>
 
-                            <div className="flex-1 min-w-0 space-y-1">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                {/* Meal Plan Connection Badge (Hidden on Day 1 for CP/EP since guest arrives in afternoon/evening) */}
-                                {mealInfo.mealPlan && !(idx === 0 && (mealInfo.mealPlan === "CP" || mealInfo.mealPlan === "EP")) && (
-                                  <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 text-emerald-950 border border-emerald-200/90 font-black text-[10.5px] flex items-center gap-1.5 shadow-2xs">
-                                    <Utensils className="w-3 h-3 text-emerald-600 flex-shrink-0" />
-                                    <span className="text-emerald-900 font-extrabold">{mealInfo.planDesc?.badge || `${mealInfo.mealPlan} Plan`}</span>
-                                  </span>
-                                )}
-
-                                {!isOpen && dayItem.activities && dayItem.activities.length > 0 && (
-                                  <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
-                                    {dayItem.activities.length} {dayItem.activities.length === 1 ? "Activity" : "Activities"}
-                                  </span>
+                          {/* Day Content Area (Clean Borderless Timeline Entry) */}
+                          <div className="itinerary-card flex-1 min-w-0 pt-1 pb-1">
+                            {/* Header: Title + Meal Plan Pill + Chevron */}
+                            <div
+                              onClick={() => {
+                                setOpenPreviewDays((prev) => {
+                                  const next = new Set(prev);
+                                  if (next.has(idx)) next.delete(idx);
+                                  else next.add(idx);
+                                  return next;
+                                });
+                              }}
+                              className="itinerary-card-header flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer select-none pb-1.5"
+                            >
+                              <div className="space-y-0.5 min-w-0 flex-1">
+                                <h3 className="text-[15px] sm:text-[16px] print:text-[13.5px] font-bold text-slate-900 group-hover:text-rose-600 transition-colors leading-snug">
+                                  {dayItem.title || `Day ${idx + 1} Sightseeing & Experience`}
+                                </h3>
+                                {cityLeg && (
+                                  <p className="text-[11px] print:text-[9.5px] font-medium text-slate-500 flex items-center gap-1">
+                                    <MapPin className="w-3 h-3 text-rose-500 inline flex-shrink-0" />
+                                    <span>{cityLeg}</span>
+                                  </p>
                                 )}
                               </div>
 
-                              <h3 className="text-[15px] sm:text-[16px] font-black text-slate-900 group-hover:text-indigo-600 transition-colors leading-snug">
-                                {dayItem.title || `Day ${idx + 1} Sightseeing & Experience`}
-                              </h3>
-                            </div>
-                          </div>
+                              {/* Right: Meal Plan Pill & Chevron */}
+                              <div className="flex items-center gap-2 flex-shrink-0 self-start sm:self-center">
+                                {mealInfo.mealPlan && !(idx === 0 && (mealInfo.mealPlan === "CP" || mealInfo.mealPlan === "EP")) && (
+                                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-950 border border-emerald-200/60 font-bold text-[9.5px] print:text-[8.5px] flex items-center gap-1 shadow-2xs">
+                                    <Utensils className="w-2.5 h-2.5 text-emerald-600 flex-shrink-0" />
+                                    <span>{mealInfo.planDesc?.badge || `${mealInfo.mealPlan} Plan`}</span>
+                                  </span>
+                                )}
 
-                          {/* Right Controls: Chevron Button */}
-                          <div className="flex items-center gap-2 flex-shrink-0 self-start sm:self-center">
-                            <div
-                              className={`p-1.5 rounded-xl border transition-all ${
-                                isOpen
-                                  ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
-                                  : "bg-white text-slate-500 hover:bg-slate-100 border-slate-200"
-                              }`}
-                            >
-                              {isOpen ? (
-                                <ChevronUp className="w-4 h-4" />
-                              ) : (
-                                <ChevronDown className="w-4 h-4" />
+                                <div
+                                  className={`p-1.5 rounded-lg border border-slate-200 transition-all print:hidden ${
+                                    isOpen
+                                      ? "bg-rose-600 text-white border-rose-600 shadow-2xs"
+                                      : "bg-white text-slate-500 hover:bg-slate-100"
+                                  }`}
+                                >
+                                  {isOpen ? (
+                                    <ChevronUp className="w-3.5 h-3.5" />
+                                  ) : (
+                                    <ChevronDown className="w-3.5 h-3.5" />
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Body: Narrative Sightseeing & Inclusions */}
+                            <div className={`itinerary-card-body pt-1 space-y-2.5 print:space-y-1.5 ${isOpen ? "block" : "hidden print:block"}`}>
+                              {dayItem.description && (
+                                <div className="text-[13px] print:text-[10.5px] print:leading-snug text-slate-700 leading-relaxed font-normal itinerary-rich-content [&_p]:mb-1.5 print:[&_p]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 print:[&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-5 print:[&_ol]:pl-4 [&_strong]:font-bold [&_b]:font-bold">
+                                  <div dangerouslySetInnerHTML={{ __html: dayItem.description }} />
+                                </div>
+                              )}
+
+                              {/* Planned Highlights & Activities Tags */}
+                              {dayItem.activities && dayItem.activities.length > 0 && (
+                                <div className="pt-1 flex flex-wrap items-center gap-1.5">
+                                  {dayItem.activities.map((act, aIdx) => (
+                                    <span
+                                      key={aIdx}
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 text-[10.5px] print:text-[9px] font-medium border border-slate-200/80"
+                                    >
+                                      <span className="text-[11px]">{getActivityIcon(act)}</span>
+                                      <span>{act}</span>
+                                    </span>
+                                  ))}
+                                </div>
                               )}
                             </div>
                           </div>
                         </div>
-
-                        {/* Collapsible Accordion Body (100% Expanded in Print) */}
-                        <div className={`p-4 sm:p-6 space-y-4 bg-white animate-in slide-in-from-top-2 duration-200 ${isOpen ? "block" : "hidden print:block"}`}>
-                          {/* Narrative Story Description */}
-                          {dayItem.description && (
-                            <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50/70 border border-slate-200/80 space-y-1">
-                              <div
-                                className="text-[13.5px] text-slate-700 leading-relaxed font-normal itinerary-rich-content [&_p]:mb-1.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-bold [&_b]:font-bold"
-                                dangerouslySetInnerHTML={{ __html: dayItem.description }}
-                              />
-                            </div>
-                          )}
-
-                          {/* Planned Highlights & Activities Tags */}
-                          {dayItem.activities && dayItem.activities.length > 0 && (
-                            <div className="space-y-1.5 pt-1">
-                              <span className="text-[10.5px] font-black uppercase tracking-wider text-slate-400 block">
-                                Day Highlights &amp; Inclusions:
-                              </span>
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                {dayItem.activities.map((act, aIdx) => (
-                                  <span
-                                    key={aIdx}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-gradient-to-r from-indigo-50/90 to-purple-50/80 text-indigo-950 border border-indigo-200/90 text-[11.5px] font-bold shadow-2xs"
-                                  >
-                                    <span className="text-[12px]">{getActivityIcon(act)}</span>
-                                    <span>{act}</span>
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
               </section>
             )}
 
             {/* Package Inclusions (Clean Full-Width Showcase) */}
             {inclusions && inclusions.length > 0 && (
-              <section className="bg-white rounded-3xl border border-emerald-200/90 p-6 sm:p-7 shadow-xs space-y-4 avoid-break break-inside-avoid">
-                <div className="flex items-center justify-between pb-3 border-b border-emerald-100">
+              <section className="bg-white rounded-3xl print:rounded-2xl border-0 p-6 sm:p-7 print:p-4 shadow-xs space-y-4 avoid-break break-inside-avoid">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2.5 text-emerald-900">
                     <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
                       <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                     </div>
                     <div>
-                      <h3 className="text-[17px] font-black text-slate-900">Package Inclusions</h3>
+                      <h3 className="text-[17px] font-black text-slate-900 pdf-section-heading inclusions-section-title">Package Inclusions</h3>
                       <p className="text-[11.5px] text-slate-500 font-semibold">Everything covered in your holiday package</p>
                     </div>
                   </div>
-                  <span className="text-[11px] font-extrabold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 shadow-2xs">
-                    {inclusions.length} {inclusions.length === 1 ? "Inclusion" : "Inclusions"}
-                  </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-2">
                   {inclusions.map((inc, i) => (
-                    <div key={i} className="flex items-start gap-2.5 p-2.5 rounded-xl bg-emerald-50/50 border border-emerald-100 text-[12.5px] text-slate-800 font-medium">
-                      <Check className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                      <span className="leading-snug">{inc}</span>
+                    <div key={i} className="flex items-start gap-2.5 py-0.5 text-[13px] print:text-[11px] text-slate-800 font-medium leading-normal">
+                      <div className="w-4 h-4 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <Check className="w-3 h-3 text-emerald-600" />
+                      </div>
+                      <span className="leading-snug flex-1">{inc}</span>
                     </div>
                   ))}
                 </div>
@@ -1492,17 +1558,17 @@ export default function QuickQuotationPublicPage({ params }) {
               const areAllPoliciesOpen = openPolicies.size >= totalPoliciesCount;
 
               return (
-                <section className="trip-guidelines-section bg-white rounded-3xl border border-slate-200/90 hover:border-amber-400/80 p-6 sm:p-7 print:p-4 print:rounded-2xl print:border-slate-300 shadow-xs transition-all space-y-5 print:space-y-3 print:overflow-visible">
+                <section className="trip-guidelines-section bg-white rounded-3xl print:rounded-2xl border-0 p-6 sm:p-7 print:p-4 shadow-xs transition-all space-y-5 print:space-y-3 print:overflow-visible">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-slate-950 flex items-center justify-center font-black shadow-md shadow-amber-500/20 flex-shrink-0">
+                      <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-600 via-rose-600 to-pink-700 text-white flex items-center justify-center font-black shadow-xs flex-shrink-0">
                         <ShieldCheck className="w-5 h-5 text-white" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h2 className="text-[17px] font-black text-slate-900">Trip Guidelines &amp; Important Advisory</h2>
-                          <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                            Mandatory
+                          <h2 className="text-[17px] font-black text-slate-900 pdf-section-heading">Trip Guidelines &amp; Important Advisory</h2>
+                          <span className="text-[10px] font-bold text-pink-700 bg-pink-50 px-2.5 py-0.5 rounded-full border-0">
+                            Important
                           </span>
                         </div>
                         <p className="text-[11.5px] text-slate-500 font-semibold">Exclusions, essential check-in policies, ID verifications &amp; transport rules</p>
@@ -1521,9 +1587,9 @@ export default function QuickQuotationPublicPage({ params }) {
                           setOpenPolicies(all);
                         }
                       }}
-                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11.5px] font-black transition-all shadow-2xs self-start sm:self-auto active:scale-95"
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border-0 text-[11.5px] font-bold transition-all shadow-2xs self-start sm:self-auto active:scale-95"
                     >
-                      <ChevronsUpDown className="w-3.5 h-3.5 text-amber-600" />
+                      <ChevronsUpDown className="w-3.5 h-3.5 text-rose-600" />
                       <span>
                         {areAllPoliciesOpen ? "Collapse All Policies" : "Expand All Policies"}
                       </span>
@@ -1548,10 +1614,10 @@ export default function QuickQuotationPublicPage({ params }) {
                       return (
                         <div
                           key={i}
-                          className={`trip-guidelines-card rounded-2xl border transition-all duration-200 overflow-hidden print:overflow-visible print:inline-block print:w-full print:mb-3 ${
+                          className={`trip-guidelines-card rounded-xl border-0 transition-all duration-200 overflow-hidden print:overflow-visible print:w-full print:mb-2 print:break-inside-avoid avoid-break ${
                             isOpen
-                              ? "bg-white border-amber-300 shadow-sm ring-2 ring-amber-400/10"
-                              : "bg-slate-50/50 border-slate-200/80 hover:bg-slate-50 hover:border-slate-300"
+                              ? "bg-slate-50/70 shadow-2xs"
+                              : "bg-slate-50/40 hover:bg-slate-50/70"
                           }`}
                         >
                           {/* Policy Accordion Header */}
@@ -1564,22 +1630,22 @@ export default function QuickQuotationPublicPage({ params }) {
                                 return next;
                               });
                             }}
-                            className="accordion-header p-3.5 sm:p-4 print:p-2.5 print:py-2 flex items-center justify-between gap-3 cursor-pointer select-none"
+                            className="accordion-header p-3 sm:p-3.5 print:p-2 print:py-1.5 flex items-center justify-between gap-3 cursor-pointer select-none border-0"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="w-6 h-6 rounded-lg bg-slate-900 text-amber-400 font-mono font-black text-[11px] flex items-center justify-center flex-shrink-0">
+                              <span className="w-6 h-6 rounded-lg bg-pink-50 text-pink-700 font-mono font-bold text-[11px] flex items-center justify-center flex-shrink-0">
                                 {itemNumber}
                               </span>
-                              <span className="text-[13px] print:text-[12px] font-black text-slate-800 tracking-tight truncate print:overflow-visible print:whitespace-normal break-words">
+                              <span className="text-[13px] print:text-[11.5px] font-bold text-slate-900 tracking-tight truncate print:overflow-visible print:whitespace-normal break-words">
                                 {sectionTitle}
                               </span>
                             </div>
 
                             <div
-                              className={`p-1 rounded-lg border transition-all flex-shrink-0 print:hidden ${
+                              className={`p-1 rounded-lg border-0 transition-all flex-shrink-0 print:hidden ${
                                 isOpen
-                                  ? "bg-amber-500 text-slate-950 border-amber-500 shadow-2xs"
-                                  : "bg-white text-slate-400 border-slate-200"
+                                  ? "bg-rose-600 text-white shadow-2xs"
+                                  : "bg-white text-slate-400"
                               }`}
                             >
                               {isOpen ? (
@@ -1591,10 +1657,10 @@ export default function QuickQuotationPublicPage({ params }) {
                           </div>
 
                           {/* Collapsible Policy Content (100% Expanded in Print) */}
-                          <div className={`p-4 sm:p-5 pt-0 print:p-3 print:pt-1 border-t border-slate-100 text-[13px] print:text-[10.5px] print:leading-snug text-slate-800 leading-relaxed font-medium print:animate-none ${isOpen ? "block" : "hidden print:block"}`}>
+                          <div className={`p-3.5 sm:p-4 pt-0 print:p-2 print:pt-0.5 border-0 text-[12.5px] print:text-[10px] print:leading-snug text-slate-700 leading-relaxed font-normal print:animate-none ${isOpen ? "block" : "hidden print:block"}`}>
                             {isHtml ? (
                               <div
-                                className="prose prose-sm max-w-none text-slate-800 leading-relaxed print:leading-snug font-medium break-words [&>ul]:list-disc [&>ul]:pl-5 print:[&>ul]:pl-4 [&>ol]:list-decimal [&>ol]:pl-5 print:[&>ol]:pl-4 [&>ul>li]:break-inside-avoid print:[&>ul>li]:mb-0.5 print:[&>ol>li]:mb-0.5 print:[&>ul>li]:text-[10.5px] print:[&>ol>li]:text-[10.5px] [&>ul>li>ul]:list-circle [&>ul>li>ul]:pl-5 [&>p]:mb-1.5 print:[&>p]:mb-1 [&>ul]:mb-2 print:[&>ul]:mb-1 [&>ol]:mb-2 print:[&>ol]:mb-1 [&>p>strong]:text-slate-950 [&>p>strong]:font-black"
+                                className="prose prose-sm max-w-none text-slate-700 leading-relaxed print:leading-snug font-normal break-words [&>ul]:list-disc [&>ul]:pl-5 print:[&>ul]:pl-4 [&>ol]:list-decimal [&>ol]:pl-5 print:[&>ol]:pl-4 [&>ul>li]:break-inside-avoid print:[&>ul>li]:mb-0.5 print:[&>ol>li]:mb-0.5 print:[&>ul>li]:text-[10px] print:[&>ol>li]:text-[10px] [&>ul>li>ul]:list-circle [&>ul>li>ul]:pl-5 [&>p]:mb-1 print:[&>p]:mb-0.5 [&>ul]:mb-1.5 print:[&>ul]:mb-0.5 [&>ol]:mb-1.5 print:[&_strong]:font-bold [&_b]:font-bold"
                                 dangerouslySetInnerHTML={{ __html: inst }}
                               />
                             ) : (
@@ -1612,10 +1678,10 @@ export default function QuickQuotationPublicPage({ params }) {
                         return (
                           <div
                             key="exclusions"
-                            className={`trip-guidelines-card rounded-2xl border transition-all duration-200 overflow-hidden print:overflow-visible print:inline-block print:w-full print:mb-3 ${
+                            className={`trip-guidelines-card rounded-xl border-0 transition-all duration-200 overflow-hidden print:overflow-visible print:w-full print:mb-2 print:break-inside-avoid avoid-break ${
                               openPolicies.has("exclusions")
-                                ? "bg-white border-amber-300 shadow-sm ring-2 ring-amber-400/10"
-                                : "bg-slate-50/50 border-slate-200/80 hover:bg-slate-50 hover:border-slate-300"
+                                ? "bg-slate-50/70 shadow-2xs"
+                                : "bg-slate-50/40 hover:bg-slate-50/70"
                             }`}
                           >
                             {/* Policy Accordion Header */}
@@ -1628,25 +1694,22 @@ export default function QuickQuotationPublicPage({ params }) {
                                   return next;
                                 });
                               }}
-                              className="accordion-header p-3.5 sm:p-4 print:p-2.5 print:py-2 flex items-center justify-between gap-3 cursor-pointer select-none"
+                              className="accordion-header p-3 sm:p-3.5 print:p-2 print:py-1.5 flex items-center justify-between gap-3 cursor-pointer select-none border-0"
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="w-6 h-6 rounded-lg bg-slate-900 text-amber-400 font-mono font-black text-[11px] flex items-center justify-center flex-shrink-0">
+                                <span className="w-6 h-6 rounded-lg bg-rose-50 text-rose-700 font-mono font-bold text-[11px] flex items-center justify-center flex-shrink-0">
                                   {sequenceNumber}
                                 </span>
-                                <span className="text-[13px] print:text-[12px] font-black text-slate-800 tracking-tight truncate print:overflow-visible print:whitespace-normal break-words">
+                                <span className="text-[13px] print:text-[11.5px] font-bold text-slate-900 tracking-tight truncate print:overflow-visible print:whitespace-normal break-words">
                                   Package Exclusions &amp; Operational Restrictions
-                                </span>
-                                <span className="text-[10px] font-extrabold text-amber-900 bg-amber-100/90 px-2 py-0.5 rounded-full border border-amber-300/80 hidden sm:inline-block print:inline-block">
-                                  {exclusions.length} {exclusions.length === 1 ? "Exclusion" : "Exclusions"}
                                 </span>
                               </div>
 
                               <div
-                                className={`p-1 rounded-lg border transition-all flex-shrink-0 print:hidden ${
+                                className={`p-1 rounded-lg border-0 transition-all flex-shrink-0 print:hidden ${
                                   openPolicies.has("exclusions")
-                                    ? "bg-amber-500 text-slate-950 border-amber-500 shadow-2xs"
-                                    : "bg-white text-slate-400 border-slate-200"
+                                    ? "bg-rose-600 text-white shadow-2xs"
+                                    : "bg-white text-slate-400"
                                 }`}
                               >
                                 {openPolicies.has("exclusions") ? (
@@ -1658,14 +1721,14 @@ export default function QuickQuotationPublicPage({ params }) {
                             </div>
 
                             {/* Collapsible Policy Content (100% Expanded in Print) */}
-                            <div className={`p-4 sm:p-5 pt-0 print:p-3 print:pt-1 border-t border-slate-100 text-[12.5px] print:text-[10.5px] print:leading-snug text-slate-800 leading-relaxed font-medium print:animate-none ${openPolicies.has("exclusions") ? "block" : "hidden print:block"}`}>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-1 gap-2 pt-2 print:pt-1">
+                            <div className={`p-3.5 sm:p-4 pt-0 print:p-2 print:pt-0.5 border-0 text-[12.5px] print:text-[10px] print:leading-snug text-slate-700 leading-relaxed font-normal print:animate-none ${openPolicies.has("exclusions") ? "block" : "hidden print:block"}`}>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-1 gap-x-5 gap-y-1.5 pt-1.5 print:pt-1">
                                 {exclusions.map((exc, i) => (
-                                  <div key={i} className="flex items-start gap-2.5 p-2 rounded-xl bg-amber-50/40 border border-amber-200/60 text-slate-800 shadow-2xs break-words text-[12.5px] print:text-[10px] leading-snug">
-                                    <span className="w-4 h-4 rounded-full bg-amber-100/90 text-amber-800 font-black text-[10px] flex items-center justify-center flex-shrink-0 mt-0.5 border border-amber-200">
+                                  <div key={i} className="flex items-start gap-2 py-0.5 text-slate-800 break-words text-[12.5px] print:text-[10px] leading-snug">
+                                    <span className="w-3.5 h-3.5 rounded-full bg-rose-50 text-rose-600 font-bold text-[8.5px] flex items-center justify-center flex-shrink-0 mt-0.5">
                                       ✕
                                     </span>
-                                    <span className="leading-snug break-words">{exc}</span>
+                                    <span className="leading-snug break-words flex-1">{exc}</span>
                                   </div>
                                 ))}
                               </div>
@@ -1678,7 +1741,7 @@ export default function QuickQuotationPublicPage({ params }) {
                     };
 
                     return (
-                      <div className="space-y-3.5 print:space-y-0 print:columns-2 print:gap-3.5 print:overflow-visible">
+                      <div className="space-y-3.5 print:space-y-2.5 print:grid print:grid-cols-2 print:gap-3 print:overflow-visible">
                         {allItems.map((item, idx) => {
                           const sequenceNumber = idx + 1;
                           return renderItem(item, sequenceNumber);
@@ -1700,9 +1763,11 @@ export default function QuickQuotationPublicPage({ params }) {
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="text-[17px] font-bold text-white leading-tight">{agentName}</h3>
-                      <span className="text-[10px] font-black uppercase text-amber-300 bg-amber-400/20 px-2 py-0.5 rounded border border-amber-400/30">
-                        {createdBy?.role || "Travel Specialist"}
-                      </span>
+                      {createdBy?.role && !createdBy.role.toLowerCase().includes("superuser") && (
+                        <span className="text-[10px] font-black uppercase text-amber-300 bg-amber-400/20 px-2 py-0.5 rounded border border-amber-400/30 print:hidden">
+                          {createdBy.role}
+                        </span>
+                      )}
                     </div>
                     <p className="text-[12px] text-slate-300 mt-0.5">
                       Your Dedicated Honeymoon &amp; Custom Tour Manager • Plan My Honeymoon
@@ -1935,7 +2000,7 @@ export default function QuickQuotationPublicPage({ params }) {
                 <div className="flex items-center justify-center gap-2 pt-2">
                   <button
                     type="button"
-                    onClick={() => window.print()}
+                    onClick={() => setPdfFormatModalOpen(true)}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 text-white font-bold text-[12.5px] hover:bg-emerald-800"
                   >
                     <Download className="w-3.5 h-3.5" /> Download Booking Slip
@@ -1985,7 +2050,121 @@ export default function QuickQuotationPublicPage({ params }) {
         </div>
       )}
 
+      {/* ── PDF Format Selector Modal (Compressed vs Original) ── */}
+      {pdfFormatModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 print:hidden animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200/80 space-y-5 animate-in zoom-in-95 duration-150">
+            {/* Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200/70 flex items-center justify-center shadow-xs">
+                  <Printer className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-[16px] font-black text-slate-900 tracking-tight">Save Proposal as PDF</h3>
+                  <p className="text-[12px] font-medium text-slate-500">Choose your preferred PDF format</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPdfFormatModalOpen(false)}
+                className="p-2 rounded-xl text-slate-400 hover:bg-slate-100 transition-colors"
+                title="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Format Selection Cards */}
+            <div className="grid grid-cols-1 gap-3">
+              {/* Option 1: Compressed Version */}
+              <button
+                type="button"
+                disabled={isPreparingPdf}
+                onClick={() => handleExportPdf("compressed")}
+                className="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-pink-500 hover:bg-pink-50/20 active:scale-[0.99] transition-all text-left flex items-start justify-between group shadow-xs hover:shadow-md cursor-pointer disabled:opacity-75"
+              >
+                <div className="space-y-1.5 pr-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[14px] font-black text-slate-900 group-hover:text-pink-600 transition-colors flex items-center gap-1.5">
+                      {isPreparingPdf && pdfMode === "compressed" ? (
+                        <Loader2 className="w-3.5 h-3.5 text-pink-600 animate-spin" />
+                      ) : (
+                        <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                      )}
+                      Compressed Version PDF
+                    </span>
+                    <span className="text-[10px] font-black text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80">
+                      Recommended for WhatsApp
+                    </span>
+                  </div>
+                  <p className="text-[11.5px] text-slate-500 leading-snug">
+                    {isPreparingPdf && pdfMode === "compressed"
+                      ? "Optimizing and compressing images for mobile..."
+                      : "Lightweight PDF with compressed imagery (~1 - 2 MB). Perfect for instant WhatsApp and mobile sharing."}
+                  </p>
+                </div>
+                <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                  <span className="text-[11px] font-mono font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                    ~1 - 2 MB
+                  </span>
+                  <span className="text-[10px] font-bold text-pink-600 group-hover:underline">
+                    {isPreparingPdf && pdfMode === "compressed" ? "Preparing..." : "Fast & Lean →"}
+                  </span>
+                </div>
+              </button>
+
+              {/* Option 2: Original Version */}
+              <button
+                type="button"
+                onClick={() => handleExportPdf("original")}
+                className="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-slate-800 hover:bg-slate-50/80 active:scale-[0.99] transition-all text-left flex items-start justify-between group shadow-xs hover:shadow-md cursor-pointer"
+              >
+                <div className="space-y-1.5 pr-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[14px] font-black text-slate-900 group-hover:text-slate-900 transition-colors flex items-center gap-1.5">
+                      <FileText className="w-3.5 h-3.5 text-slate-700" />
+                      Original Form PDF
+                    </span>
+                    <span className="text-[10px] font-black text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
+                      High Resolution
+                    </span>
+                  </div>
+                  <p className="text-[11.5px] text-slate-500 leading-snug">
+                    Full uncompressed high-DPI imagery, luxury portfolio formatting with complete detailed multi-page brochure layout.
+                  </p>
+                </div>
+                <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                  <span className="text-[11px] font-mono font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                    ~4 - 8 MB
+                  </span>
+                  <span className="text-[10px] font-bold text-slate-600 group-hover:underline">
+                    Full Detail →
+                  </span>
+                </div>
+              </button>
+            </div>
+
+            {/* Footer / Cancel */}
+            <div className="pt-2 flex items-center justify-between border-t border-slate-100 text-[12px]">
+              <span className="text-slate-400 text-[11px]">
+                Tip: Choose &apos;Save as PDF&apos; in destination
+              </span>
+              <button
+                type="button"
+                onClick={() => setPdfFormatModalOpen(false)}
+                className="px-4 py-1.5 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 font-bold transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <style jsx global>{`
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
         @media print {
           @page {
             size: A4 portrait;
@@ -1997,8 +2176,84 @@ export default function QuickQuotationPublicPage({ params }) {
             background: #ffffff !important;
             color: #0f172a !important;
             font-size: 10pt !important;
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
+          }
+
+          /* ── 🌹 Romantic Serif: Elegant Destination Headings, Guest Name, Destination, Section Headings ── */
+          .font-serif,
+          .pdf-romantic-serif,
+          .pdf-guest-name,
+          .pdf-destination-heading,
+          .pdf-section-heading,
+          .showcase-title-card h2,
+          .print-itinerary-section h2,
+          .inclusions-section-title,
+          .trip-guidelines-section h2,
+          .welcome-letter-title,
+          .pdf-cover-page h1,
+          .pdf-cover-page h2,
+          h1.pdf-destination-heading,
+          h2.pdf-guest-name,
+          h2.pdf-section-heading {
+            font-family: 'Playfair Display', 'Cormorant Garamond', 'Georgia', 'Baskerville', serif !important;
+          }
+
+          /* ── 🌸 PDF First Page Title Pink Accent ── */
+          .pdf-cover-page h1,
+          .pdf-cover-page .pdf-cover-title {
+            color: #f472b6 !important;
+          }
+
+          /* ── 🏨 PDF Hotel Accommodation: 1px bottom border only, remove top, left, right ── */
+          .hotel-option-group .hotel-card-list {
+            background-color: #ffffff !important;
+            border: none !important;
+            border-top: none !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-bottom: none !important;
+            box-shadow: none !important;
+            border-radius: 12px !important;
+            overflow: hidden !important;
+          }
+          .hotel-option-group .hotel-card {
+            border: none !important;
+            border-top: none !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            background-color: #ffffff !important;
+            padding: 9px 10px !important;
+          }
+
+          /* ── 🗺️ PDF Day-by-Day Itinerary: Day ke andar ke content ka border remove ── */
+          .itinerary-card-body,
+          .itinerary-card-body * {
+            border: none !important;
+          }
+          .itinerary-card-header {
+            border-bottom: none !important;
+          }
+          .hotel-card,
+          .hotel-card *,
+          .hotel-option-group,
+          .hotel-option-group *,
+          .itinerary-card,
+          .itinerary-card *,
+          .trip-guidelines-section,
+          .trip-guidelines-section *,
+          .trip-guidelines-card,
+          .trip-guidelines-card *,
+          .inclusions-grid,
+          .inclusions-grid *,
+          .date-pill,
+          .date-badge,
+          .pdf-modern-sans {
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
           }
           header,
           .print\\:hidden,
@@ -2019,10 +2274,14 @@ export default function QuickQuotationPublicPage({ params }) {
             break-after: page !important;
             page-break-before: avoid !important;
             break-before: avoid !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
             width: 210mm !important;
-            min-height: 296.5mm !important;
-            height: 296.5mm !important;
-            max-height: 296.5mm !important;
+            min-width: 210mm !important;
+            max-width: 210mm !important;
+            min-height: 297mm !important;
+            height: 297mm !important;
+            max-height: 297mm !important;
             margin: 0 !important;
             padding: 8mm 18mm 14mm !important;
             display: flex !important;
@@ -2031,6 +2290,14 @@ export default function QuickQuotationPublicPage({ params }) {
             box-sizing: border-box !important;
             position: relative !important;
             overflow: hidden !important;
+          }
+          .pdf-cover-page > div:first-child,
+          .pdf-cover-page > div:first-child img {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
           }
           main {
             padding: 0 !important;
@@ -2057,25 +2324,128 @@ export default function QuickQuotationPublicPage({ params }) {
             break-inside: auto !important;
             page-break-inside: auto !important;
           }
+          h1, h2, h3, .section-header, .accordion-header {
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+          }
+          p, li {
+            orphans: 2;
+            widows: 2;
+          }
           .trip-guidelines-section {
             break-inside: auto !important;
             page-break-inside: auto !important;
             overflow: visible !important;
+            border: none !important;
+            box-shadow: none !important;
           }
-          article,
-          .avoid-break,
-          .break-inside-avoid,
-          .itinerary-card,
-          .hotel-card {
+          .trip-guidelines-section > div:first-child {
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+          }
+          .trip-guidelines-card {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+            display: block !important;
+            width: 100% !important;
+            margin-bottom: 8px !important;
+            overflow: visible !important;
+            border: none !important;
+            box-shadow: none !important;
+            background-color: transparent !important;
+          }
+          .trip-guidelines-card .accordion-header {
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+            border: none !important;
+          }
+          .showcase-title-card {
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+          }
+          .hotel-option-group {
+            break-inside: auto !important;
+            page-break-inside: auto !important;
+          }
+          .option-tier-header {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+          }
+          .minimal-stay-row {
             break-inside: avoid !important;
             page-break-inside: avoid !important;
           }
-          .trip-guidelines-card {
+          .comparison-deck-card {
             break-inside: auto !important;
             page-break-inside: auto !important;
-            display: inline-block !important;
+          }
+          .comparison-deck-card tr {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+          }
+          .hotel-card,
+          .avoid-break,
+          .break-inside-avoid {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+          }
+          /* ── 🗺️ PDF Day-by-Day Itinerary: Option 1 Connected Timeline ── */
+          .itinerary-timeline-node {
+            break-inside: auto !important;
+            page-break-inside: auto !important;
+            display: flex !important;
             width: 100% !important;
-            margin-bottom: 12px !important;
+          }
+          .itinerary-card {
+            break-inside: auto !important;
+            page-break-inside: auto !important;
+            border: none !important;
+            box-shadow: none !important;
+            background-color: transparent !important;
+            display: block !important;
+          }
+          .itinerary-card-header {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+            border: none !important;
+          }
+          .itinerary-card-body {
+            break-inside: auto !important;
+            page-break-inside: auto !important;
+            border: none !important;
+          }
+          .itinerary-card-body .itinerary-rich-content {
+            break-inside: auto !important;
+            page-break-inside: auto !important;
+          }
+          .itinerary-card-body li {
+            break-inside: auto !important;
+            page-break-inside: auto !important;
+          }
+          /* ── 🗺️ PDF Day-by-Day Itinerary: Natural Continuous Page Flow ── */
+          .accommodation-section,
+          .showcase-title-card,
+          .hotel-option-group {
+            break-inside: auto !important;
+            page-break-inside: auto !important;
+          }
+          .print-itinerary-section {
+            page-break-before: auto !important;
+            break-before: auto !important;
+            break-inside: auto !important;
+            page-break-inside: auto !important;
+            overflow: visible !important;
+          }
+          .trip-guidelines-card {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+            display: block !important;
+            width: 100% !important;
+            margin-bottom: 8px !important;
             overflow: visible !important;
           }
           .trip-guidelines-card .accordion-header {
@@ -2102,6 +2472,45 @@ export default function QuickQuotationPublicPage({ params }) {
           .border {
             border-color: #cbd5e1 !important;
           }
+          /* ── 🗜️ COMPRESSED PDF MODE (body.print-compressed) ── */
+          body.print-compressed {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+
+          /* Keep Cover Page strictly full single page to prevent image duplicates across pages */
+          body.print-compressed .pdf-cover-page {
+            width: 210mm !important;
+            min-width: 210mm !important;
+            max-width: 210mm !important;
+            min-height: 297mm !important;
+            height: 297mm !important;
+            max-height: 297mm !important;
+            page-break-before: avoid !important;
+            break-before: avoid !important;
+            page-break-after: always !important;
+            break-after: page !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+            overflow: hidden !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+          }
+          body.print-compressed .pdf-cover-page > div:first-child,
+          body.print-compressed .pdf-cover-page > div:first-child img {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+          }
+
+          /* Ensure smooth font and raster downsampling in compressed mode */
+          body.print-compressed img {
+            image-rendering: auto !important;
+          }
+
           .max-w-5xl,
           .max-w-6xl {
             max-width: 100% !important;
