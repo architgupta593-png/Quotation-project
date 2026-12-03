@@ -206,10 +206,26 @@ export default function QuickQuotationPublicPage({ params }) {
     }
   }
 
+  const getPdfFileName = () => {
+    const rawName = (quickQuote?.client?.name || "Guest")
+      .trim()
+      .replace(/[^a-zA-Z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    const quoteCode = quickQuote?.quickQuoteCode || code;
+    return `PMH_${rawName || "Guest"}_${quoteCode}`;
+  };
+
+  useEffect(() => {
+    if (quickQuote && typeof document !== "undefined") {
+      document.title = getPdfFileName();
+    }
+  }, [quickQuote, code]);
+
   const handleExportPdf = (mode) => {
     setIsPreparingPdf(true);
     setPdfMode(mode);
     if (typeof document !== "undefined") {
+      document.title = getPdfFileName();
       if (mode === "compressed") {
         document.body.classList.add("print-compressed");
       } else {
@@ -627,7 +643,7 @@ export default function QuickQuotationPublicPage({ params }) {
             className="w-1/2 max-w-[50%] h-auto object-contain filter brightness-110 drop-shadow-xl mx-auto"
           />
           <p className="text-[11.5px] sm:text-[12.5px] font-bold text-amber-300 tracking-wider uppercase mt-1.5 drop-shadow-sm">
-            {themeKey === "honeymoon" ? "India’s Leading Honeymoon Travel Company" : "India’s Premier Experiential Travel Specialist"}
+            India&apos;s Leading Honeymoon Travel Company
           </p>
         </div>
 
