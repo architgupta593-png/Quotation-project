@@ -644,7 +644,7 @@ export default function QuickQuotationPublicPage({ params }) {
           />
           <p className="text-[11.5px] sm:text-[12.5px] font-bold text-amber-300 tracking-wider uppercase mt-1.5 drop-shadow-sm">
             India&apos;s Leading Honeymoon Travel Company
-          </p>
+ ,8           </p>
         </div>
 
         {/* Cover Center Content */}

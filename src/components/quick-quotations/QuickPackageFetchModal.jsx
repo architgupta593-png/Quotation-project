@@ -21,7 +21,7 @@ export default function QuickPackageFetchModal({
   useEffect(() => {
     if (!isOpen) return;
     setLoading(true);
-    fetch("/api/packages?status=published")
+    fetch("/api/packages?status=published&limit=all")
       .then((r) => r.json())
       .then((data) => {
         setPackages(data.packages || []);

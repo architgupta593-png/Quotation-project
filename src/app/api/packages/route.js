@@ -18,9 +18,11 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status"); // "draft" | "published" | null (all)
     const destination = searchParams.get("destination");
-    const page = parseInt(searchParams.get("page") || "1", 10);
-    const limit = parseInt(searchParams.get("limit") || "20", 10);
-    const skip = (page - 1) * limit;
+    const limitParam = searchParams.get("limit");
+    const fetchAll = limitParam === "all";
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+    const limit = fetchAll ? 0 : Math.max(1, parseInt(limitParam || "20", 10) || 20);
+    const skip = fetchAll ? 0 : (page - 1) * limit;
 
     const filter = {};
     if (status) filter.status = status;
@@ -31,19 +33,27 @@ export async function GET(request) {
       ];
     }
 
+    let query = Package.find(filter)
+      .select("-itinerary -instructions") // keep list lean
+      .sort({ createdAt: -1 });
+
+    if (!fetchAll) {
+      query = query.skip(skip).limit(limit);
+    }
+
     const [packages, total] = await Promise.all([
-      Package.find(filter)
-        .select("-itinerary -instructions") // keep list lean
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .lean(),
+      query.lean(),
       Package.countDocuments(filter),
     ]);
 
     return NextResponse.json({
       packages,
-      pagination: { total, page, limit, pages: Math.ceil(total / limit) },
+      pagination: {
+        total,
+        page: fetchAll ? 1 : page,
+        limit: fetchAll ? total : limit,
+        pages: fetchAll ? (total > 0 ? 1 : 0) : Math.ceil(total / limit),
+      },
     });
   } catch (err) {
     console.error("[GET /api/packages]", err);
